@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>쉰다리 연구소 · 제품</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    /* 메인 페이지(index.html)와 같은 색·글꼴·헤더를 그대로 씀 */
+    :root {
+      --bg: #ffffff;
+      --ink: #2a2724;
+      --ink-soft: #6f6862;
+      --line: #ece8e3;
+      --accent: #d2b59b;
+      --header-h: 100px;
+      --sticky-h: 100px;
+      --screen-h: calc(100svh - var(--sticky-h));
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-snap-type: y mandatory;
+      scroll-padding-top: var(--sticky-h);
+    }
+    .snap { scroll-snap-align: start; scroll-snap-stop: always; }
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
+
+    body {
+      font-family: "Jost", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    button:focus { outline: none; }
+    button:focus-visible, a:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+
+    /* ───────── 헤더 (메인과 동일) ───────── */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--header-h);
+      background: rgba(255, 255, 255, .88);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 0 64px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+    }
+    .site-header .logo { justify-self: start; }
+    .logo {
+      font-family: "Gowun Batang", serif;
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: .45em;
+      margin-right: -.45em;
+      white-space: nowrap;
+    }
+    .header-nav ul { list-style: none; display: flex; gap: 64px; }
+    .header-nav a {
+      position: relative;
+      font-size: 17px;
+      font-weight: 300;
+      letter-spacing: .08em;
+      padding: 6px 0;
+      transition: color .3s ease;
+    }
+    .header-nav a::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 0;
+      height: 1px;
+      background: var(--accent);
+      transition: width .4s ease, left .4s ease;
+    }
+    .header-nav a:hover { color: var(--ink-soft); }
+    .header-nav a:hover::after,
+    .header-nav a[aria-current="page"]::after { width: 100%; left: 0; }   /* 지금 보는 페이지는 밑줄 유지 */
+
+    .menu-btn {
+      justify-self: end;
+      margin-right: -7px;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 7px;
+    }
+    .menu-btn span { display: block; height: 1.5px; background: var(--ink); transition: width .35s ease; }
+    .menu-btn span:nth-child(1), .menu-btn span:nth-child(3) { width: 30px; }
+    .menu-btn span:nth-child(2) { width: 22px; }
+    .menu-btn:hover span:nth-child(2) { width: 30px; }
+
+    /* ───────── 햄버거 메뉴 (메인과 동일) ───────── */
+    .menu-overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(42, 39, 36, .28);
+      opacity: 0; visibility: hidden;
+      transition: opacity .5s ease, visibility .5s;
+    }
+    .menu-panel {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 70;
+      width: min(440px, 100%);
+      background: #faf7f4;
+      padding: 0 64px 48px;
+      display: flex; flex-direction: column;
+      transform: translateX(100%);
+      transition: transform .7s cubic-bezier(.65, 0, .35, 1);
+      visibility: hidden;
+    }
+    .menu-open .menu-overlay { opacity: 1; visibility: visible; }
+    .menu-open .menu-panel { transform: none; visibility: visible; }
+    .menu-open { overflow: hidden; }
+    .menu-panel-top {
+      height: var(--header-h); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: flex-end;
+      margin-right: -10px;
+    }
+    .menu-close { width: 44px; height: 44px; position: relative; }
+    .menu-close::before, .menu-close::after {
+      content: ""; position: absolute; left: 7px; top: 21px;
+      width: 30px; height: 1.5px; background: var(--ink);
+    }
+    .menu-close::before { transform: rotate(45deg); }
+    .menu-close::after { transform: rotate(-45deg); }
+    .menu-list { list-style: none; margin-top: 40px; }
+    .menu-list li { opacity: 0; transform: translateX(24px); transition: opacity .6s ease, transform .6s ease; }
+    .menu-open .menu-list li { opacity: 1; transform: none; }
+    .menu-open .menu-list li:nth-child(1) { transition-delay: .25s; }
+    .menu-open .menu-list li:nth-child(2) { transition-delay: .32s; }
+    .menu-open .menu-list li:nth-child(3) { transition-delay: .39s; }
+    .menu-open .menu-list li:nth-child(4) { transition-delay: .46s; }
+    .menu-open .menu-list li:nth-child(5) { transition-delay: .53s; }
+    .menu-list a {
+      display: inline-block; position: relative;
+      padding: 14px 0; font-size: 26px; font-weight: 300; letter-spacing: .08em;
+      transition: color .3s ease;
+    }
+    .menu-list a::after {
+      content: ""; position: absolute; left: 0; bottom: 10px;
+      width: 0; height: 1px; background: var(--accent); transition: width .4s ease;
+    }
+    .menu-list a:hover { color: var(--ink-soft); }
+    .menu-list a:hover::after { width: 100%; }
+    .menu-foot { margin-top: auto; font-family: "Gowun Batang", serif; font-size: 14px; letter-spacing: .3em; color: var(--ink-soft); }
+
+    .eyebrow {
+      font-family: "Jost", sans-serif;
+      font-size: 13px;
+      letter-spacing: .32em;
+      color: var(--accent);
+    }
+
+    /* ───────── 첫 화면: 제품 한눈에 보기 ───────── */
+    .intro {
+      min-height: var(--screen-h);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: clamp(24px, 5vh, 72px) max(8%, 150px);
+      text-align: center;
+      background: #ffffff;
+    }
+    .intro-title {
+      margin-top: clamp(12px, 2.4vh, 22px);
+      font-family: "Gowun Batang", serif;
+      font-weight: 400;
+      font-size: clamp(26px, min(2.6vw, 4.4vh), 42px);
+      line-height: 1.45;
+      letter-spacing: .06em;
+    }
+    .intro-lead {
+      margin-top: clamp(10px, 2vh, 18px);
+      font-family: "Gowun Batang", serif;
+      font-size: clamp(14px, 1.9vh, 16px);
+      line-height: 1.9;
+      color: var(--ink-soft);
+      word-break: keep-all;
+    }
+    .intro-note { margin-top: 8px; font-size: 12px; color: #9a918a; }
+
+    /* 세 제품 바로가기: 누르면 그 제품 설명으로 내려감 */
+    .intro-picks {
+      list-style: none;
+      width: 100%;
+      max-width: min(1080px, calc((var(--screen-h) - 300px) * 3 * .8 + 80px));
+      margin-top: clamp(24px, 5vh, 56px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(16px, 2.6vw, 40px);
+    }
+    .pick a { display: block; }
+    .pick-thumb {
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: var(--tint);
+    }
+    .pick-thumb img {
+      display: block; width: 100%; height: 100%;
+      object-fit: cover; object-position: 78% center;
+      transition: transform 1.4s ease;
+    }
+    .pick a:hover .pick-thumb img { transform: scale(1.05); }
+    .pick-name {
+      margin-top: clamp(10px, 1.8vh, 16px);
+      font-family: "Gowun Batang", serif;
+      font-size: clamp(14px, 2vh, 17px);
+      letter-spacing: .06em;
+    }
+    .pick-name::after {
+      content: "";
+      display: block;
+      width: 0;
+      height: 1px;
+      margin: 6px auto 0;
+      background: var(--tone);
+      transition: width .4s ease;
+    }
+    .pick a:hover .pick-name::after { width: 32px; }
+
+    /* ───────── 제품별 상세 ───────── */
+    /* 사진 반, 설명 반. 두 번째 제품은 좌우를 바꿔서 지그재그 */
+    .detail {
+      min-height: var(--screen-h);
+      display: flex;
+      align-items: center;
+      padding: clamp(24px, 5vh, 72px) max(8%, 150px);
+      background: var(--tint);
+    }
+    .detail-inner {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: clamp(32px, 6vw, 110px);
+      align-items: center;
+    }
+    .is-hongguk .detail-photo { order: 2; }   /* 가운데 제품만 사진을 오른쪽으로 */
+
+    .detail-photo {
+      height: min(calc(var(--screen-h) - 2 * clamp(24px, 5vh, 72px)), 720px);
+      overflow: hidden;
+    }
+    .detail-photo img {
+      display: block; width: 100%; height: 100%;
+      object-fit: cover; object-position: 72% center;
+      transition: transform 2s ease;
+    }
+    .detail-photo:hover img { transform: scale(1.03); }
+
+    .detail-text { word-break: keep-all; max-width: 460px; }
+    .detail-text .eyebrow { color: var(--tone); }
+    .detail-name {
+      margin-top: clamp(10px, 2vh, 18px);
+      font-family: "Gowun Batang", serif;
+      font-weight: 400;
+      font-size: clamp(26px, min(2.4vw, 4.2vh), 40px);
+      letter-spacing: .05em;
+    }
+    .detail-desc {
+      margin-top: clamp(12px, 2.4vh, 22px);
+      font-family: "Gowun Batang", serif;
+      font-size: clamp(16px, 2.4vh, 20px);   /* 짧은 한 줄 문구라 조금 크게 */
+      line-height: 1.95;
+      color: #5c5550;
+    }
+
+    /* 제품 정보 표 */
+    .spec {
+      margin-top: clamp(18px, 3.4vh, 32px);
+      border-top: 1px solid rgba(42, 39, 36, .12);
+    }
+    .spec div {
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      padding: clamp(8px, 1.4vh, 12px) 0;
+      border-bottom: 1px solid rgba(42, 39, 36, .08);
+      font-size: 14px;
+    }
+    .spec dt { color: var(--ink-soft); letter-spacing: .04em; }
+    .spec dd { font-family: "Gowun Batang", serif; }
+
+    /* 수량 · 가격 · 버튼 */
+    .buy {
+      margin-top: clamp(18px, 3.4vh, 32px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .qty {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(42, 39, 36, .2);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .6);
+    }
+    .qty button { width: 40px; height: 40px; font-size: 18px; font-weight: 300; }
+    .qty button:disabled { opacity: .3; cursor: default; }
+    .qty output {
+      min-width: 28px;
+      text-align: center;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+    .price {
+      font-size: clamp(20px, 3vh, 26px);
+      font-weight: 400;
+      letter-spacing: .03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .price small { font-size: .6em; margin-left: 2px; }
+
+    .actions {
+      margin-top: clamp(14px, 2.4vh, 22px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn {
+      height: clamp(44px, 6.4vh, 54px);
+      border-radius: 999px;
+      font-size: 14px;
+      letter-spacing: .18em;
+      transition: background .3s ease, color .3s ease, transform .3s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-line { border: 1px solid var(--ink); }
+    .btn-line:hover { background: rgba(255, 255, 255, .7); }
+    .btn-fill { background: var(--ink); color: #fff; }
+    .btn-fill:hover { background: #45403b; }
+
+    /* 제품마다 다른 색 (배경 = tint, 포인트 = tone) */
+    .is-baekmi  { --tint: #f8f4ee; --tone: #b8975f; }
+    .is-hongguk { --tint: #faf1f1; --tone: #cf7f8a; }
+    .is-heukmi  { --tint: #f5f0f6; --tone: #946a99; }
+
+    /* 아래쪽 알림 (구매 기능 준비 중) */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 36px;
+      z-index: 80;
+      transform: translate(-50%, 20px);
+      padding: 14px 26px;
+      border-radius: 999px;
+      background: rgba(42, 39, 36, .9);
+      color: #fff;
+      font-size: 14px;
+      letter-spacing: .04em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .4s ease, transform .4s ease;
+    }
+    .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+
+    /* 페이드 업 (메인과 동일) */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 1.2s ease, transform 1.2s ease; }
+    .reveal.is-visible { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+
+    /* ───────── 태블릿 / 휴대폰 ───────── */
+    @media (max-width: 1100px) {
+      .site-header { padding: 0 32px; }
+      .logo { font-size: 24px; letter-spacing: .3em; margin-right: -.3em; }
+      .header-nav ul { gap: 40px; }
+      .header-nav a { font-size: 15px; }
+      .detail, .intro { padding-left: 120px; padding-right: 120px; }
+    }
+    @media (max-width: 760px) {
+      :root { --header-h: 60px; --sticky-h: 100px; }
+      html { scroll-snap-type: y proximity; }
+      .snap { scroll-snap-stop: normal; }
+      .site-header {
+        height: auto; padding: 0 16px;
+        grid-template-columns: 1fr auto;
+        grid-template-rows: 60px 40px;
+      }
+      .header-nav { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+      .header-nav ul { gap: 36px; }
+      .header-nav a { font-size: 13px; }
+      .logo { font-size: 18px; letter-spacing: .25em; margin-right: -.25em; }
+      .menu-btn { grid-column: 2; grid-row: 1; }
+      .menu-btn span:nth-child(1), .menu-btn span:nth-child(3) { width: 24px; }
+      .menu-btn span:nth-child(2) { width: 17px; }
+      .menu-panel { padding: 0 28px 32px; }
+      .menu-panel-top { margin-right: -16px; }
+      .menu-list { margin-top: 16px; }
+      .menu-list a { font-size: 22px; }
+      .eyebrow { font-size: 11px; }
+
+      .intro { padding: 48px 20px; }
+      .intro-picks { max-width: none; gap: 10px; }
+      .pick-name { font-size: 13px; }
+
+      .detail { padding: 40px 20px 56px; }
+      .detail-inner { grid-template-columns: 1fr; gap: 28px; }
+      .is-hongguk .detail-photo { order: 0; }
+      .detail-photo { height: auto; aspect-ratio: 4 / 3; }
+      .detail-text { max-width: none; }
+
+    }
+
+    /* ═════════ 모바일 전용 재구성 (폭 760px 이하) ═════════
+       웹과 똑같이 하지 않고 폰에서 보기 편하게:
+       · 헤더는 한 줄(로고 + 햄버거). ABOUT/PRODUCT/FAQ는 햄버거 메뉴 안으로
+       · 오른쪽 둥근 버튼은 글을 가려서 숨김
+       · 섹션 스냅은 끄고 자연스럽게 스크롤 (섹션 높이도 내용만큼) */
+    .menu-m { display: none; }
+    @media (max-width: 760px) {
+      :root { --header-h: 60px; --sticky-h: 60px; }
+      html { scroll-snap-type: none; }
+      .site-header { grid-template-rows: 60px; }
+      .header-nav { display: none; }
+      .menu-m { display: list-item; }
+      .menu-open .menu-list li:nth-child(6) { transition-delay: .6s; }
+      .eyebrow { font-size: 11px; letter-spacing: .26em; }
+
+      /* 제품: 섹션 높이는 내용만큼 */
+      .intro, .detail { min-height: 0; }
+      .intro { padding: 56px 20px 48px; }
+      .intro-title { font-size: 26px; }
+
+      /* 바로가기 세 개: 가로로 꽉 차는 대신 한 줄씩 (사진 + 이름) */
+      .intro-picks { grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }
+      .pick a { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 18px; text-align: left; }
+      .pick-thumb { aspect-ratio: 1 / 1; }
+      .pick-name { margin-top: 0; font-size: 16px; }
+      .pick-name::after { margin: 6px 0 0; width: 24px; }
+
+      /* 제품 상세: 사진 크게 위, 설명 아래 */
+      .detail { padding: 0 0 56px; }
+      .detail-inner { gap: 24px; }
+      .detail-photo { aspect-ratio: 1 / 1; }
+      .detail-text { padding: 0 22px; }
+      .detail-name { font-size: 26px; }
+      .detail-desc { font-size: 16px; }
+      .btn { height: 50px; }
+    }
+
+    /* ───────── 푸터 ─────────
+       짙은 회청색(About 페이지와 같은 색)으로 페이지를 닫음.
+       위: 로고 + 한 줄 / 가운데: 메뉴 · 제품 · SNS / 아래: 동아리 표기 · 저작권 */
+    .site-footer {
+      scroll-snap-align: end;            /* 스냅 스크롤에서도 푸터까지 내려갈 수 있게 */
+      background: #1d2124;
+      color: #ece9e4;
+      border-top: 1px solid rgba(255, 255, 255, .08);
+      padding: clamp(56px, 9vh, 96px) max(8%, 24px) clamp(28px, 4vh, 40px);
+    }
+    .footer-inner { max-width: 1240px; margin: 0 auto; }
+    .footer-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr);
+      gap: clamp(40px, 6vw, 96px);
+      padding-bottom: clamp(40px, 7vh, 72px);
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+    }
+    .footer-logo {
+      font-family: "Gowun Batang", serif;
+      font-size: clamp(22px, 2vw, 28px);
+      letter-spacing: .4em;
+      white-space: nowrap;
+    }
+    .footer-tagline {
+      margin-top: 18px;
+      font-family: "Gowun Batang", serif;
+      font-size: 15px;
+      letter-spacing: .1em;
+      color: #b3afa9;
+    }
+    .footer-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .footer-col h3 {
+      font-family: "Jost", sans-serif;
+      font-weight: 400;
+      font-size: 11.5px;
+      letter-spacing: .3em;
+      color: #cdb69c;
+    }
+    .footer-col ul { list-style: none; margin-top: 18px; display: grid; gap: 12px; }
+    .footer-col a {
+      position: relative;
+      font-size: 14.5px;
+      letter-spacing: .06em;
+      color: #d9d5cf;
+      transition: color .3s ease;
+    }
+    .footer-col a:hover { color: #fff; }
+    .footer-col a::after {
+      content: ""; position: absolute; left: 0; bottom: -3px;
+      width: 0; height: 1px; background: #cdb69c; transition: width .4s ease;
+    }
+    .footer-col a:hover::after { width: 100%; }
+    .footer-col .ko { font-family: "Gowun Batang", serif; letter-spacing: .03em; }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-top: 24px;
+      font-size: 12px;
+      letter-spacing: .12em;
+      color: #7f7b76;
+    }
+    .footer-bottom .club { font-family: "Gowun Batang", serif; letter-spacing: .06em; }
+    .to-top {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11.5px; letter-spacing: .26em; color: #b3afa9;
+      transition: color .3s ease;
+    }
+    .to-top:hover { color: #fff; }
+    .to-top svg { width: 14px; height: 14px; }
+
+    @media (max-width: 760px) {
+      .site-footer { padding: 56px 24px 28px; }
+      .footer-top { grid-template-columns: 1fr; gap: 40px; }
+      .footer-logo { font-size: 20px; letter-spacing: .3em; }
+      .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 36px; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; gap: 10px; }
+    }
+
+    /* ───────── 폰 줄바꿈 정리 (모든 페이지 공통) ─────────
+       · 한글은 단어(어절) 중간에서 끊기지 않게 (keep-all)
+       · 제목은 줄 길이를 고르게 (balance)
+       · 문단은 마지막 줄에 한 단어만 남지 않게 (pretty) */
+    @media (max-width: 760px) {
+      body { word-break: keep-all; overflow-wrap: break-word; }
+      h1, h2, h3, .hero-title, .philosophy-quote, .ab-roots-title, .ab-lead, .month-title,
+      .detail-desc, .light-line, .faq-qtext, .tl-card h3, .footer-tagline { text-wrap: balance; }
+      p, li, dd { text-wrap: pretty; }
+    }
+
+    /* 맛 지표 (단맛 · 산미 · 탄산 · 바디감): 한 줄에 네 개, 점 5개 중 채운 개수 */
+    .taste {
+      list-style: none;
+      margin-top: clamp(14px, 2.4vh, 22px);
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+    .taste li { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .taste-k { font-family: "Gowun Batang", serif; font-size: 13px; color: var(--ink-soft); }
+    .taste-dots { display: inline-flex; gap: 3px; }
+    .taste-dots i {
+      width: 9px; height: 9px; border-radius: 50%;
+      border: 1px solid var(--tone);
+      background: transparent;
+    }
+    .taste-dots i.on { background: var(--tone); }
+
+    /* 풍미 한 줄 요약 */
+    .flavor { margin-top: clamp(12px, 2.2vh, 20px); }
+    .flavor-k {
+      font-family: "Gowun Batang", serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: var(--tone);
+    }
+    .flavor-v {
+      font-family: "Gowun Batang", serif;
+      font-size: clamp(14px, 1.9vh, 15.5px);
+      line-height: 1.75;
+      color: #4a4540;
+    }
+    .ph { white-space: nowrap; }
+
+    /* 맛 지표·풍미가 늘어난 만큼 위아래 간격을 조금 줄여 한 화면에 들어가게 */
+    .detail .detail-desc { margin-top: clamp(8px, 1.6vh, 16px); line-height: 1.75; }
+    .detail .spec { margin-top: clamp(12px, 2.2vh, 20px); }
+    .detail .spec div { padding: clamp(6px, 1.05vh, 10px) 0; }
+    .detail .buy { margin-top: clamp(12px, 2.2vh, 22px); }
+    .detail .actions { margin-top: clamp(10px, 1.8vh, 16px); }
+
+    @media (max-width: 760px) {
+      .taste { grid-template-columns: repeat(2, auto); justify-content: start; column-gap: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <a href="index.html" class="logo" aria-label="쉰다리 연구소 홈">쉰다리 연구소</a>
+    <nav class="header-nav" aria-label="빠른 메뉴">
+      <ul>
+        <li><a href="about.html">ABOUT</a></li>
+        <li><a href="us.html">US</a></li>
+        <li><a href="products.html" aria-current="page">PRODUCT</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+      </ul>
+    </nav>
+    <button type="button" class="menu-btn" id="menuOpen" aria-label="메뉴 열기" aria-controls="menuPanel" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <nav class="menu-panel" id="menuPanel" aria-label="주 메뉴">
+    <div class="menu-panel-top">
+      <button type="button" class="menu-close" id="menuClose" aria-label="메뉴 닫기"></button>
+    </div>
+    <ul class="menu-list">
+      <li><a href="about.html">ABOUT</a></li>
+      <li><a href="us.html">US</a></li>
+      <li><a href="products.html">PRODUCT</a></li>
+      <li><a href="faq.html">FAQ</a></li>
+    </ul>
+    <p class="menu-foot">쉰다리 연구소</p>
+  </nav>
+
+  <main>
+    <!-- 첫 화면: 세 제품 한눈에 -->
+    <section class="intro snap" aria-labelledby="introTitle">
+      <p class="eyebrow reveal">PRODUCT</p>
+      <h1 class="intro-title reveal" id="introTitle">세 가지 자연의 빛,<br>세 가지 쉰다리</h1>
+
+      <ul class="intro-picks">
+        <li class="pick is-baekmi reveal">
+          <a href="#baekmi">
+            <div class="pick-thumb"><img src="img/product-baekmi.jpg" alt="백미 쉰다리"></div>
+            <p class="pick-name">백미 쉰다리</p>
+          </a>
+        </li>
+        <li class="pick is-hongguk reveal">
+          <a href="#hongguk">
+            <div class="pick-thumb"><img src="img/product-hongguk.jpg" alt="홍국쌀 쉰다리"></div>
+            <p class="pick-name">홍국쌀 쉰다리</p>
+          </a>
+        </li>
+        <li class="pick is-heukmi reveal">
+          <a href="#heukmi">
+            <div class="pick-thumb"><img src="img/product-heukmi.jpg" alt="흑미 쉰다리"></div>
+            <p class="pick-name">흑미 쉰다리</p>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 제품 1: 백미 -->
+    <section class="detail is-baekmi snap" id="baekmi" aria-labelledby="nameBaekmi">
+      <div class="detail-inner">
+        <figure class="detail-photo reveal"><img src="img/product-baekmi.jpg" alt="백미 쉰다리 병과 잔" loading="lazy"></figure>
+        <div class="detail-text">
+          <p class="eyebrow reveal">WHITE RICE · 백미</p>
+          <h2 class="detail-name reveal" id="nameBaekmi">백미 쉰다리</h2>
+          <p class="detail-desc reveal">한라산의 너른 품처럼 포근하게,<br>맑은 마음으로.</p>
+          <ul class="taste reveal" aria-label="맛">
+            <li><span class="taste-k">단맛</span><span class="taste-dots" role="img" aria-label="단맛 5점 중 4점"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></li>
+            <li><span class="taste-k">산미</span><span class="taste-dots" role="img" aria-label="산미 5점 중 3점"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></li>
+            <li><span class="taste-k">탄산</span><span class="taste-dots" role="img" aria-label="탄산 5점 중 3점"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></li>
+            <li><span class="taste-k">바디감</span><span class="taste-dots" role="img" aria-label="바디감 5점 중 3점"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></li>
+          </ul>
+          <dl class="spec reveal">
+            <div><dt>용량</dt><dd>700ml</dd></div>
+            <div><dt>원재료</dt><dd>백미, 누룩, 물</dd></div>
+            <div><dt>보관</dt><dd>냉장 보관</dd></div>
+          </dl>
+          <div class="flavor reveal"><p class="flavor-v"><span class="ph">담백하고 부드러운 쌀의 풍미에</span><br><span class="ph">은은한 발효 향과 깔끔한 뒷맛.</span></p></div>
+          <div class="buy reveal" data-price="5000">
+            <div class="qty">
+              <button type="button" class="qty-minus" aria-label="수량 줄이기">−</button>
+              <output class="qty-num" aria-live="polite">1</output>
+              <button type="button" class="qty-plus" aria-label="수량 늘리기">+</button>
+            </div>
+            <p class="price"><span class="price-num">5,000</span><small>원</small></p>
+          </div>
+          <div class="actions reveal">
+            <button type="button" class="btn btn-line js-soon">장바구니</button>
+            <button type="button" class="btn btn-fill js-soon">바로 구매</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 제품 2: 홍국쌀 (사진이 오른쪽) -->
+    <section class="detail is-hongguk snap" id="hongguk" aria-labelledby="nameHongguk">
+      <div class="detail-inner">
+        <figure class="detail-photo reveal"><img src="img/product-hongguk.jpg" alt="홍국쌀 쉰다리 병과 잔" loading="lazy"></figure>
+        <div class="detail-text">
+          <p class="eyebrow reveal">RED YEAST RICE · 홍국쌀</p>
+          <h2 class="detail-name reveal" id="nameHongguk">홍국쌀 쉰다리</h2>
+          <p class="detail-desc reveal">동백꽃처럼 붉게,<br>다시 피어나는 생명으로.</p>
+          <ul class="taste reveal" aria-label="맛">
+            <li><span class="taste-k">단맛</span><span class="taste-dots" role="img" aria-label="단맛 5점 중 3점"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></li>
+            <li><span class="taste-k">산미</span><span class="taste-dots" role="img" aria-label="산미 5점 중 4점"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></li>
+            <li><span class="taste-k">탄산</span><span class="taste-dots" role="img" aria-label="탄산 5점 중 4점"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></li>
+            <li><span class="taste-k">바디감</span><span class="taste-dots" role="img" aria-label="바디감 5점 중 2점"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></li>
+          </ul>
+          <dl class="spec reveal">
+            <div><dt>용량</dt><dd>700ml</dd></div>
+            <div><dt>원재료</dt><dd>백미, 홍국쌀, 누룩, 물</dd></div>
+            <div><dt>보관</dt><dd>냉장 보관</dd></div>
+          </dl>
+          <div class="flavor reveal"><p class="flavor-v"><span class="ph">홍국쌀 특유의 산뜻한 풍미에</span><br><span class="ph">입안에 퍼지는 기분 좋은 산미.</span></p></div>
+          <div class="buy reveal" data-price="5000">
+            <div class="qty">
+              <button type="button" class="qty-minus" aria-label="수량 줄이기">−</button>
+              <output class="qty-num" aria-live="polite">1</output>
+              <button type="button" class="qty-plus" aria-label="수량 늘리기">+</button>
+            </div>
+            <p class="price"><span class="price-num">5,000</span><small>원</small></p>
+          </div>
+          <div class="actions reveal">
+            <button type="button" class="btn btn-line js-soon">장바구니</button>
+            <button type="button" class="btn btn-fill js-soon">바로 구매</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 제품 3: 흑미 -->
+    <section class="detail is-heukmi snap" id="heukmi" aria-labelledby="nameHeukmi">
+      <div class="detail-inner">
+        <figure class="detail-photo reveal"><img src="img/product-heukmi.jpg" alt="흑미 쉰다리 병과 잔" loading="lazy"></figure>
+        <div class="detail-text">
+          <p class="eyebrow reveal">BLACK RICE · 흑미</p>
+          <h2 class="detail-name reveal" id="nameHeukmi">흑미 쉰다리</h2>
+          <p class="detail-desc reveal">현무암처럼 단단하게,<br>오랜 시간의 가치를 담아.</p>
+          <ul class="taste reveal" aria-label="맛">
+            <li><span class="taste-k">단맛</span><span class="taste-dots" role="img" aria-label="단맛 5점 중 4점"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></li>
+            <li><span class="taste-k">산미</span><span class="taste-dots" role="img" aria-label="산미 5점 중 2점"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></li>
+            <li><span class="taste-k">탄산</span><span class="taste-dots" role="img" aria-label="탄산 5점 중 3점"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></li>
+            <li><span class="taste-k">바디감</span><span class="taste-dots" role="img" aria-label="바디감 5점 중 4점"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></li>
+          </ul>
+          <dl class="spec reveal">
+            <div><dt>용량</dt><dd>700ml</dd></div>
+            <div><dt>원재료</dt><dd>백미, 흑미, 누룩, 물</dd></div>
+            <div><dt>보관</dt><dd>냉장 보관</dd></div>
+          </dl>
+          <div class="flavor reveal"><p class="flavor-v"><span class="ph">깊고 고소한 흑미의 풍미에</span><br><span class="ph">구수함과 부드러운 발효 향의 조화.</span></p></div>
+          <div class="buy reveal" data-price="5000">
+            <div class="qty">
+              <button type="button" class="qty-minus" aria-label="수량 줄이기">−</button>
+              <output class="qty-num" aria-live="polite">1</output>
+              <button type="button" class="qty-plus" aria-label="수량 늘리기">+</button>
+            </div>
+            <p class="price"><span class="price-num">5,000</span><small>원</small></p>
+          </div>
+          <div class="actions reveal">
+            <button type="button" class="btn btn-line js-soon">장바구니</button>
+            <button type="button" class="btn btn-fill js-soon">바로 구매</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <p class="footer-logo">쉰다리 연구소</p>
+          <p class="footer-tagline">제주의 기다림을 담다.</p>
+        </div>
+        <nav class="footer-cols" aria-label="푸터 메뉴">
+          <div class="footer-col">
+            <h3>MENU</h3>
+            <ul>
+              <li><a href="about.html">About</a></li>
+              <li><a href="us.html">Us</a></li>
+              <li><a href="products.html">Product</a></li>
+              <li><a href="faq.html">FAQ</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3>PRODUCT</h3>
+            <ul>
+              <li><a class="ko" href="products.html#baekmi">백미 쉰다리</a></li>
+              <li><a class="ko" href="products.html#hongguk">홍국쌀 쉰다리</a></li>
+              <li><a class="ko" href="products.html#heukmi">흑미 쉰다리</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3>FOLLOW</h3>
+            <ul>
+              <li><a href="https://www.instagram.com/swindalso/" target="_blank" rel="noopener">Instagram</a></li>
+              <li><span style="font-size:13px;color:#7f7b76;letter-spacing:.04em">@swindalso</span></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="club">2026 제주대학교 창업동아리 쉰다리 연구소</p>
+        <p>© 2026 SHINDARI LAB</p>
+        <a href="#top" class="to-top" id="footerTop">TOP
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 10l5-5 5 5"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
+  <script>
+    // 페이드 업 (메인과 동일): 섹션이 보이면 안의 글·사진이 차례로 떠오르고, 벗어나면 다시 숨김
+    const sections = document.querySelectorAll('main > section');
+    sections.forEach(sec => {
+      sec.querySelectorAll('.reveal').forEach((el, i) => {
+        el.style.transitionDelay = (0.1 + i * 0.1).toFixed(2) + 's';
+      });
+    });
+    function updateReveal() {
+      const vh = window.innerHeight;
+      sections.forEach(sec => {
+        const r = sec.getBoundingClientRect();
+        const shown = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+        const els = sec.querySelectorAll('.reveal');
+        if (shown >= Math.min(r.height, vh) * 0.3) els.forEach(el => el.classList.add('is-visible'));
+        else if (shown <= 0) els.forEach(el => el.classList.remove('is-visible'));
+      });
+    }
+    let revealTick = false;
+    window.addEventListener('scroll', () => {
+      if (revealTick) return;
+      revealTick = true;
+      requestAnimationFrame(() => { revealTick = false; updateReveal(); });
+    }, { passive: true });
+    window.addEventListener('resize', updateReveal);
+    updateReveal();
+
+    // 수량 +/− → 가격 자동 계산 (1~99개)
+    document.querySelectorAll('.buy').forEach(buy => {
+      const unit = Number(buy.dataset.price);
+      const num = buy.querySelector('.qty-num');
+      const minus = buy.querySelector('.qty-minus');
+      const plus = buy.querySelector('.qty-plus');
+      const priceEl = buy.querySelector('.price-num');
+      let n = 1;
+      function render() {
+        num.textContent = n;
+        priceEl.textContent = (unit * n).toLocaleString('ko-KR');
+        minus.disabled = n <= 1;
+        plus.disabled = n >= 99;
+      }
+      minus.addEventListener('click', () => { n = Math.max(1, n - 1); render(); });
+      plus.addEventListener('click', () => { n = Math.min(99, n + 1); render(); });
+      render();
+    });
+
+    // 장바구니 · 바로 구매: 아직 기능이 없어서 안내만 띄움
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    document.querySelectorAll('.js-soon').forEach(btn => btn.addEventListener('click', () => {
+      toast.textContent = '구매 기능은 준비 중이에요.';
+      toast.classList.add('is-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('is-show'), 2200);
+    }));
+
+    // 햄버거 메뉴
+    const menuBtn = document.getElementById('menuOpen');
+    const menuPanel = document.getElementById('menuPanel');
+    function setMenu(open) {
+      document.body.classList.toggle('menu-open', open);
+      menuBtn.setAttribute('aria-expanded', open);
+      if (open) document.getElementById('menuClose').focus();
+      else menuBtn.focus();
+    }
+    menuBtn.addEventListener('click', () => setMenu(true));
+    document.getElementById('menuClose').addEventListener('click', () => setMenu(false));
+    document.getElementById('menuOverlay').addEventListener('click', () => setMenu(false));
+    menuPanel.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && document.body.classList.contains('menu-open')) setMenu(false);
+    });
+
+    document.getElementById('footerTop').addEventListener('click', e => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  </script>
+</body>
+</html>

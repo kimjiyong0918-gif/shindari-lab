@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>쉰다리 연구소 · FAQ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+  <style>
+    /* FAQ 페이지
+       왼쪽: 큰 'FAQ' 제목이 스크롤해도 따라옴 / 오른쪽: 번호 붙은 질문 목록 (누르면 답이 부드럽게 펼쳐짐) */
+    :root {
+      --bg: #faf8f5;
+      --ink: #2a2724;
+      --ink-soft: #6f6862;
+      --ink-faint: #a29a92;
+      --line: #e6ddd4;
+      --thread: #b89a7d;
+      --accent: #d2b59b;
+      --header-h: 100px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+    body {
+      font-family: "Jost", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
+    button:focus { outline: none; }
+    button:focus-visible, a:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+
+    /* ───────── 헤더 (다른 페이지와 동일) ───────── */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      height: var(--header-h);
+      background: rgba(255, 255, 255, .88);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border-bottom: 1px solid #ece8e3;
+      padding: 0 64px;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    }
+    .site-header .logo { justify-self: start; }
+    .logo {
+      font-family: "Gowun Batang", serif; font-size: 28px; line-height: 1;
+      letter-spacing: .45em; margin-right: -.45em; white-space: nowrap;
+    }
+    .header-nav ul { list-style: none; display: flex; gap: 64px; }
+    .header-nav a {
+      position: relative; font-size: 17px; font-weight: 300; letter-spacing: .08em;
+      padding: 6px 0; transition: color .3s ease;
+    }
+    .header-nav a::after {
+      content: ""; position: absolute; left: 50%; bottom: 0; width: 0; height: 1px;
+      background: var(--accent); transition: width .4s ease, left .4s ease;
+    }
+    .header-nav a:hover { color: var(--ink-soft); }
+    .header-nav a:hover::after, .header-nav a[aria-current="page"]::after { width: 100%; left: 0; }
+    .menu-btn {
+      justify-self: end; margin-right: -7px; width: 44px; height: 44px;
+      display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 7px;
+    }
+    .menu-btn span { display: block; height: 1.5px; background: var(--ink); transition: width .35s ease; }
+    .menu-btn span:nth-child(1), .menu-btn span:nth-child(3) { width: 30px; }
+    .menu-btn span:nth-child(2) { width: 22px; }
+    .menu-btn:hover span:nth-child(2) { width: 30px; }
+
+    .menu-overlay {
+      position: fixed; inset: 0; z-index: 60; background: rgba(42, 39, 36, .28);
+      opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility .5s;
+    }
+    .menu-panel {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 70;
+      width: min(440px, 100%); background: #faf7f4; padding: 0 64px 48px;
+      display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform .7s cubic-bezier(.65, 0, .35, 1); visibility: hidden;
+    }
+    .menu-open .menu-overlay { opacity: 1; visibility: visible; }
+    .menu-open .menu-panel { transform: none; visibility: visible; }
+    .menu-open { overflow: hidden; }
+    .menu-panel-top {
+      height: var(--header-h); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: flex-end; margin-right: -10px;
+    }
+    .menu-close { width: 44px; height: 44px; position: relative; }
+    .menu-close::before, .menu-close::after {
+      content: ""; position: absolute; left: 7px; top: 21px; width: 30px; height: 1.5px; background: var(--ink);
+    }
+    .menu-close::before { transform: rotate(45deg); }
+    .menu-close::after { transform: rotate(-45deg); }
+    .menu-list { list-style: none; margin-top: 40px; }
+    .menu-list li { opacity: 0; transform: translateX(24px); transition: opacity .6s ease, transform .6s ease; }
+    .menu-open .menu-list li { opacity: 1; transform: none; }
+    .menu-open .menu-list li:nth-child(1) { transition-delay: .25s; }
+    .menu-open .menu-list li:nth-child(2) { transition-delay: .32s; }
+    .menu-open .menu-list li:nth-child(3) { transition-delay: .39s; }
+    .menu-open .menu-list li:nth-child(4) { transition-delay: .46s; }
+    .menu-list a {
+      display: inline-block; position: relative; padding: 14px 0;
+      font-size: 26px; font-weight: 300; letter-spacing: .08em; transition: color .3s ease;
+    }
+    .menu-list a::after {
+      content: ""; position: absolute; left: 0; bottom: 10px; width: 0; height: 1px;
+      background: var(--accent); transition: width .4s ease;
+    }
+    .menu-list a:hover { color: var(--ink-soft); }
+    .menu-list a:hover::after { width: 100%; }
+    .menu-foot { margin-top: auto; font-family: "Gowun Batang", serif; font-size: 14px; letter-spacing: .3em; color: var(--ink-soft); }
+
+    /* ───────── FAQ 본문 ───────── */
+    .faq {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: clamp(64px, 12vh, 140px) clamp(24px, 6vw, 96px) clamp(96px, 16vh, 180px);
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(40px, 7vw, 120px);
+      align-items: start;
+    }
+
+    /* 왼쪽 제목: 스크롤해도 화면에 붙어 있음 */
+    .faq-head {
+      position: sticky;
+      top: calc(var(--header-h) + clamp(40px, 8vh, 96px));
+    }
+    .eyebrow { font-size: 12px; letter-spacing: .34em; color: var(--accent); }
+    .faq-title {
+      margin-top: 14px;
+      font-weight: 200;
+      font-size: clamp(88px, 11vw, 168px);
+      line-height: .85;
+      letter-spacing: -.02em;
+      color: var(--ink);
+    }
+    .faq-sub {
+      margin-top: clamp(18px, 3vh, 28px);
+      font-family: "Gowun Batang", serif;
+      font-size: clamp(18px, 1.5vw, 22px);
+      letter-spacing: .08em;
+    }
+    /* 지금 몇 개 열려 있는지 대신, 질문 개수를 작게 */
+    .faq-count {
+      margin-top: clamp(28px, 5vh, 48px);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      letter-spacing: .24em;
+      color: var(--ink-faint);
+      font-variant-numeric: tabular-nums;
+    }
+    .faq-count::before { content: ""; width: 40px; height: 1px; background: var(--thread); }
+
+    /* 질문 목록 */
+    .faq-list { list-style: none; border-top: 1px solid var(--line); }
+    .faq-item { border-bottom: 1px solid var(--line); }
+
+    .faq-q {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 56px 1fr 28px;
+      align-items: center;
+      gap: 12px;
+      padding: clamp(22px, 3.4vh, 32px) 0;
+      word-break: keep-all;
+    }
+    .faq-num {
+      font-weight: 300;
+      font-size: 15px;
+      letter-spacing: .1em;
+      color: var(--ink-faint);
+      font-variant-numeric: tabular-nums;
+      transition: color .4s ease;
+    }
+    .faq-qtext {
+      font-family: "Gowun Batang", serif;
+      font-size: clamp(17px, 1.45vw, 21px);
+      letter-spacing: .02em;
+      line-height: 1.5;
+      transition: color .4s ease;
+    }
+    .faq-q:hover .faq-qtext { color: var(--ink-soft); }
+
+    /* + 아이콘 → 열리면 세로줄이 사라져 − 로 */
+    .faq-icon { position: relative; width: 18px; height: 18px; justify-self: end; }
+    .faq-icon::before, .faq-icon::after {
+      content: ""; position: absolute; left: 50%; top: 50%; background: var(--ink);
+      transition: transform .5s cubic-bezier(.65, 0, .35, 1), opacity .4s ease, background .4s ease;
+    }
+    .faq-icon::before { width: 18px; height: 1px; transform: translate(-50%, -50%); }
+    .faq-icon::after  { width: 1px; height: 18px; transform: translate(-50%, -50%); }
+
+    /* 답: 높이 0 → 내용 높이로 부드럽게 (grid 0fr → 1fr) */
+    .faq-a {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows .6s cubic-bezier(.65, 0, .35, 1);
+    }
+    .faq-a > div { overflow: hidden; }
+    .faq-a p {
+      padding: 0 40px clamp(24px, 3.6vh, 34px) 68px;
+      font-family: "Gowun Batang", serif;
+      font-size: clamp(14.5px, 1.1vw, 16px);
+      line-height: 1.95;
+      color: var(--ink-soft);
+      word-break: keep-all;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity .5s ease, transform .5s ease;
+    }
+
+    .faq-item.is-open .faq-a { grid-template-rows: 1fr; }
+    .faq-item.is-open .faq-a p { opacity: 1; transform: none; transition-delay: .15s; }
+    .faq-item.is-open .faq-num { color: var(--thread); }
+    .faq-item.is-open .faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); opacity: 0; }
+    .faq-item.is-open .faq-icon::before { background: var(--thread); }
+
+    /* 처음 들어오면 차례로 떠오름 */
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 1s ease, transform 1s ease; }
+    .reveal.is-visible { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .faq-a, .faq-a p, .faq-icon::before, .faq-icon::after { transition: none; }
+    }
+
+    /* ───────── 태블릿 ───────── */
+    @media (max-width: 1100px) {
+      .site-header { padding: 0 32px; }
+      .logo { font-size: 24px; letter-spacing: .3em; margin-right: -.3em; }
+      .header-nav ul { gap: 40px; }
+      .header-nav a { font-size: 15px; }
+    }
+
+    /* ───────── 폰: 제목 위, 질문 아래 한 줄로 ───────── */
+    @media (max-width: 760px) {
+      :root { --header-h: 60px; }
+      .site-header { padding: 0 16px; grid-template-columns: 1fr auto; }
+      .header-nav { display: none; }
+      .logo { font-size: 18px; letter-spacing: .25em; margin-right: -.25em; }
+      .menu-btn span:nth-child(1), .menu-btn span:nth-child(3) { width: 24px; }
+      .menu-btn span:nth-child(2) { width: 17px; }
+      .menu-panel { padding: 0 28px 32px; }
+      .menu-panel-top { margin-right: -16px; }
+      .menu-list { margin-top: 16px; }
+      .menu-list a { font-size: 22px; }
+
+      .faq { grid-template-columns: 1fr; gap: 36px; padding: 48px 20px 72px; }
+      .faq-head { position: static; }
+      .faq-title { font-size: 84px; }
+      .faq-sub { font-size: 18px; }
+      .faq-count { margin-top: 20px; }
+      .faq-q { grid-template-columns: 36px 1fr 20px; gap: 8px; padding: 20px 0; }
+      .faq-num { font-size: 13px; }
+      .faq-qtext { font-size: 16px; }
+      .faq-icon, .faq-icon::before { width: 14px; }
+      .faq-icon { height: 14px; }
+      .faq-icon::after { height: 14px; }
+      .faq-a p { padding: 0 8px 22px 44px; font-size: 14px; line-height: 1.85; }
+    }
+
+    /* ───────── 푸터 ─────────
+       짙은 회청색(About 페이지와 같은 색)으로 페이지를 닫음.
+       위: 로고 + 한 줄 / 가운데: 메뉴 · 제품 · SNS / 아래: 동아리 표기 · 저작권 */
+    .site-footer {
+      scroll-snap-align: end;            /* 스냅 스크롤에서도 푸터까지 내려갈 수 있게 */
+      background: #1d2124;
+      color: #ece9e4;
+      border-top: 1px solid rgba(255, 255, 255, .08);
+      padding: clamp(56px, 9vh, 96px) max(8%, 24px) clamp(28px, 4vh, 40px);
+    }
+    .footer-inner { max-width: 1240px; margin: 0 auto; }
+    .footer-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr);
+      gap: clamp(40px, 6vw, 96px);
+      padding-bottom: clamp(40px, 7vh, 72px);
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+    }
+    .footer-logo {
+      font-family: "Gowun Batang", serif;
+      font-size: clamp(22px, 2vw, 28px);
+      letter-spacing: .4em;
+      white-space: nowrap;
+    }
+    .footer-tagline {
+      margin-top: 18px;
+      font-family: "Gowun Batang", serif;
+      font-size: 15px;
+      letter-spacing: .1em;
+      color: #b3afa9;
+    }
+    .footer-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .footer-col h3 {
+      font-family: "Jost", sans-serif;
+      font-weight: 400;
+      font-size: 11.5px;
+      letter-spacing: .3em;
+      color: #cdb69c;
+    }
+    .footer-col ul { list-style: none; margin-top: 18px; display: grid; gap: 12px; }
+    .footer-col a {
+      position: relative;
+      font-size: 14.5px;
+      letter-spacing: .06em;
+      color: #d9d5cf;
+      transition: color .3s ease;
+    }
+    .footer-col a:hover { color: #fff; }
+    .footer-col a::after {
+      content: ""; position: absolute; left: 0; bottom: -3px;
+      width: 0; height: 1px; background: #cdb69c; transition: width .4s ease;
+    }
+    .footer-col a:hover::after { width: 100%; }
+    .footer-col .ko { font-family: "Gowun Batang", serif; letter-spacing: .03em; }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-top: 24px;
+      font-size: 12px;
+      letter-spacing: .12em;
+      color: #7f7b76;
+    }
+    .footer-bottom .club { font-family: "Gowun Batang", serif; letter-spacing: .06em; }
+    .to-top {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11.5px; letter-spacing: .26em; color: #b3afa9;
+      transition: color .3s ease;
+    }
+    .to-top:hover { color: #fff; }
+    .to-top svg { width: 14px; height: 14px; }
+
+    @media (max-width: 760px) {
+      .site-footer { padding: 56px 24px 28px; }
+      .footer-top { grid-template-columns: 1fr; gap: 40px; }
+      .footer-logo { font-size: 20px; letter-spacing: .3em; }
+      .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 36px; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; gap: 10px; }
+    }
+
+    /* ───────── 폰 줄바꿈 정리 (모든 페이지 공통) ─────────
+       · 한글은 단어(어절) 중간에서 끊기지 않게 (keep-all)
+       · 제목은 줄 길이를 고르게 (balance)
+       · 문단은 마지막 줄에 한 단어만 남지 않게 (pretty) */
+    @media (max-width: 760px) {
+      body { word-break: keep-all; overflow-wrap: break-word; }
+      h1, h2, h3, .hero-title, .philosophy-quote, .ab-roots-title, .ab-lead, .month-title,
+      .detail-desc, .light-line, .faq-qtext, .tl-card h3, .footer-tagline { text-wrap: balance; }
+      p, li, dd { text-wrap: pretty; }
+    }
+
+    /* 구절 단위 줄바꿈: <span class="ph"> 안에서는 끊기지 않음 */
+    .ph { white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <a href="index.html" class="logo" aria-label="쉰다리 연구소 홈">쉰다리 연구소</a>
+    <nav class="header-nav" aria-label="빠른 메뉴">
+      <ul>
+        <li><a href="about.html">ABOUT</a></li>
+        <li><a href="us.html">US</a></li>
+        <li><a href="products.html">PRODUCT</a></li>
+        <li><a href="faq.html" aria-current="page">FAQ</a></li>
+      </ul>
+    </nav>
+    <button type="button" class="menu-btn" id="menuOpen" aria-label="메뉴 열기" aria-controls="menuPanel" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <nav class="menu-panel" id="menuPanel" aria-label="주 메뉴">
+    <div class="menu-panel-top">
+      <button type="button" class="menu-close" id="menuClose" aria-label="메뉴 닫기"></button>
+    </div>
+    <ul class="menu-list">
+      <li><a href="about.html">ABOUT</a></li>
+      <li><a href="us.html">US</a></li>
+      <li><a href="products.html">PRODUCT</a></li>
+      <li><a href="faq.html">FAQ</a></li>
+    </ul>
+    <p class="menu-foot">쉰다리 연구소</p>
+  </nav>
+
+  <main class="faq">
+    <div class="faq-head">
+      <p class="eyebrow reveal">QUESTIONS</p>
+      <h1 class="faq-title reveal">FAQ</h1>
+      <p class="faq-sub reveal">자주 묻는 질문</p>
+      <p class="faq-count reveal" id="faqCount">06 QUESTIONS</p>
+    </div>
+
+    <!-- 질문 하나 = li 하나. 늘리거나 줄여도 번호·개수는 그대로 써 주면 됨 -->
+    <ul class="faq-list" id="faqList">
+      <li class="faq-item reveal">
+        <button type="button" class="faq-q" aria-expanded="false">
+          <span class="faq-num">01</span>
+          <span class="faq-qtext">쉰다리는 어떤 음료인가요?</span>
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-a" role="region"><div><p><span class="ph">쉰다리는 쌀과 누룩을 발효해 만든</span> <span class="ph">제주 전통 발효음료입니다.</span> <span class="ph">오래전 제주 사람들이</span> <span class="ph">쉬어버린 밥을 활용해</span> <span class="ph">만들어 먹던</span> <span class="ph">생활의 지혜가 담겨 있습니다.</span></p></div></div>
+      </li>
+      <li class="faq-item reveal">
+        <button type="button" class="faq-q" aria-expanded="false">
+          <span class="faq-num">02</span>
+          <span class="faq-qtext">쉰다리는 어떤 맛인가요?</span>
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-a" role="region"><div><p><span class="ph">은은한 단맛과 새콤한 산미가</span> <span class="ph">어우러진 맛입니다.</span> <span class="ph">쌀에서 오는 고소함과</span> <span class="ph">발효 특유의 풍미도</span> <span class="ph">함께 느낄 수 있습니다.</span></p></div></div>
+      </li>
+      <li class="faq-item reveal">
+        <button type="button" class="faq-q" aria-expanded="false">
+          <span class="faq-num">03</span>
+          <span class="faq-qtext">쉰다리는 술인가요?</span>
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-a" role="region"><div><p><span class="ph">쉰다리는 전통 발효음료입니다.</span> <span class="ph">발효 과정에서</span> <span class="ph">알코올이 생성될 수 있으므로</span> <span class="ph">제품별 알코올 함량을</span> <span class="ph">확인해 주세요.</span></p></div></div>
+      </li>
+      <li class="faq-item reveal">
+        <button type="button" class="faq-q" aria-expanded="false">
+          <span class="faq-num">04</span>
+          <span class="faq-qtext">어떻게 보관해야 하나요?</span>
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-a" role="region"><div><p><span class="ph">쉰다리는 반드시 냉장 보관해 주세요.</span> <span class="ph">신선한 맛을 즐기실 수 있도록</span> <span class="ph">수령 후 3일 이내 섭취를</span> <span class="ph">권장합니다.</span></p></div></div>
+      </li>
+      <li class="faq-item reveal">
+        <button type="button" class="faq-q" aria-expanded="false">
+          <span class="faq-num">05</span>
+          <span class="faq-qtext">쉰다리 종류는 어떤 것이 있나요?</span>
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-a" role="region"><div><p><span class="ph">쉰다리 연구소에서는</span> <span class="ph">백미·흑미·홍국쌀을 활용한</span> <span class="ph">세 가지 쉰다리를 개발했습니다.</span> <span class="ph">각기 다른 재료가 만들어내는</span> <span class="ph">색과 풍미를</span> <span class="ph">경험할 수 있습니다.</span></p></div></div>
+      </li>
+      <li class="faq-item reveal">
+        <button type="button" class="faq-q" aria-expanded="false">
+          <span class="faq-num">06</span>
+          <span class="faq-qtext">배송은 얼마나 걸리나요?</span>
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-a" role="region"><div><p><span class="ph">현재 배송 서비스를 준비하고 있습니다.</span> <span class="ph">배송이 시작되면</span> <span class="ph">홈페이지와 SNS를 통해</span> <span class="ph">안내해 드리겠습니다.</span></p></div></div>
+      </li>
+    </ul>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <p class="footer-logo">쉰다리 연구소</p>
+          <p class="footer-tagline">제주의 기다림을 담다.</p>
+        </div>
+        <nav class="footer-cols" aria-label="푸터 메뉴">
+          <div class="footer-col">
+            <h3>MENU</h3>
+            <ul>
+              <li><a href="about.html">About</a></li>
+              <li><a href="us.html">Us</a></li>
+              <li><a href="products.html">Product</a></li>
+              <li><a href="faq.html">FAQ</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3>PRODUCT</h3>
+            <ul>
+              <li><a class="ko" href="products.html#baekmi">백미 쉰다리</a></li>
+              <li><a class="ko" href="products.html#hongguk">홍국쌀 쉰다리</a></li>
+              <li><a class="ko" href="products.html#heukmi">흑미 쉰다리</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3>FOLLOW</h3>
+            <ul>
+              <li><a href="https://www.instagram.com/swindalso/" target="_blank" rel="noopener">Instagram</a></li>
+              <li><span style="font-size:13px;color:#7f7b76;letter-spacing:.04em">@swindalso</span></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="club">2026 제주대학교 창업동아리 쉰다리 연구소</p>
+        <p>© 2026 SHINDARI LAB</p>
+        <a href="#top" class="to-top" id="footerTop">TOP
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 10l5-5 5 5"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 질문 개수 자동 표시
+    const items = [...document.querySelectorAll('.faq-item')];
+    document.getElementById('faqCount').textContent = String(items.length).padStart(2, '0') + ' QUESTIONS';
+
+    // 질문을 누르면 답이 펼쳐지고, 다른 질문은 접힘 (한 번에 하나만)
+    function setOpen(item, open) {
+      item.classList.toggle('is-open', open);
+      item.querySelector('.faq-q').setAttribute('aria-expanded', open);
+    }
+    items.forEach((item, i) => {
+      const q = item.querySelector('.faq-q');
+      const a = item.querySelector('.faq-a');
+      q.id = 'faq-q-' + (i + 1);
+      a.id = 'faq-a-' + (i + 1);
+      q.setAttribute('aria-controls', a.id);
+      a.setAttribute('aria-labelledby', q.id);
+      q.addEventListener('click', () => {
+        const willOpen = !item.classList.contains('is-open');
+        items.forEach(other => setOpen(other, false));
+        setOpen(item, willOpen);
+      });
+    });
+    setOpen(items[0], true);   // 첫 질문은 열어 둔 채로 시작
+
+    // 들어오면 차례로 떠오름
+    document.querySelectorAll('.reveal').forEach((el, i) => {
+      el.style.transitionDelay = (0.08 + i * 0.07).toFixed(2) + 's';
+      requestAnimationFrame(() => el.classList.add('is-visible'));
+    });
+
+    // 햄버거 메뉴
+    const menuBtn = document.getElementById('menuOpen');
+    const menuPanel = document.getElementById('menuPanel');
+    function setMenu(open) {
+      document.body.classList.toggle('menu-open', open);
+      menuBtn.setAttribute('aria-expanded', open);
+      if (open) document.getElementById('menuClose').focus(); else menuBtn.focus();
+    }
+    menuBtn.addEventListener('click', () => setMenu(true));
+    document.getElementById('menuClose').addEventListener('click', () => setMenu(false));
+    document.getElementById('menuOverlay').addEventListener('click', () => setMenu(false));
+    menuPanel.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && document.body.classList.contains('menu-open')) setMenu(false);
+    });
+
+    document.getElementById('footerTop').addEventListener('click', e => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>쉰다리 연구소 · 소개</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    /* 메인·제품 페이지와 같은 색·글꼴·헤더 */
+    /* About 페이지만 어두운 색: 한라산 사진의 짙은 숲·흐린 하늘에서 가져옴 */
+    :root {
+      --bg: #1d2124;           /* 짙은 회청색 (현무암·겨울 숲) */
+      --ink: #ece9e4;          /* 눈 덮인 능선 같은 밝은 글자 */
+      --ink-soft: #a7a49f;
+      --line: rgba(255, 255, 255, .1);
+      --accent: #cdb69c;
+      --header-h: 100px;
+      --sticky-h: 100px;
+      --screen-h: calc(100svh - var(--sticky-h));
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-snap-type: y mandatory;
+      scroll-padding-top: var(--sticky-h);
+    }
+    .snap { scroll-snap-align: start; scroll-snap-stop: always; }
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
+
+    body {
+      font-family: "Jost", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    button:focus { outline: none; }
+    button:focus-visible, a:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+
+    /* ───────── 헤더 ───────── */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--header-h);
+      background: rgba(29, 33, 36, .82);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 0 64px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+    }
+    .site-header .logo { justify-self: start; }
+    .logo {
+      font-family: "Gowun Batang", serif;
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: .45em;
+      margin-right: -.45em;
+      white-space: nowrap;
+    }
+    .header-nav ul { list-style: none; display: flex; gap: 64px; }
+    .header-nav a {
+      position: relative;
+      font-size: 17px;
+      font-weight: 300;
+      letter-spacing: .08em;
+      padding: 6px 0;
+      transition: color .3s ease;
+    }
+    .header-nav a::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 0;
+      height: 1px;
+      background: var(--accent);
+      transition: width .4s ease, left .4s ease;
+    }
+    .header-nav a:hover { color: var(--ink-soft); }
+    .header-nav a:hover::after,
+    .header-nav a[aria-current="page"]::after { width: 100%; left: 0; }
+
+    .menu-btn {
+      justify-self: end;
+      margin-right: -7px;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 7px;
+    }
+    .menu-btn span { display: block; height: 1.5px; background: var(--ink); transition: width .35s ease; }
+    .menu-btn span:nth-child(1), .menu-btn span:nth-child(3) { width: 30px; }
+    .menu-btn span:nth-child(2) { width: 22px; }
+    .menu-btn:hover span:nth-child(2) { width: 30px; }
+
+    /* ───────── 햄버거 메뉴 ───────── */
+    .menu-overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(42, 39, 36, .28);
+      opacity: 0; visibility: hidden;
+      transition: opacity .5s ease, visibility .5s;
+    }
+    .menu-panel {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 70;
+      width: min(440px, 100%);
+      background: #24292c;
+      padding: 0 64px 48px;
+      display: flex; flex-direction: column;
+      transform: translateX(100%);
+      transition: transform .7s cubic-bezier(.65, 0, .35, 1);
+      visibility: hidden;
+    }
+    .menu-open .menu-overlay { opacity: 1; visibility: visible; }
+    .menu-open .menu-panel { transform: none; visibility: visible; }
+    .menu-open { overflow: hidden; }
+    .menu-panel-top {
+      height: var(--header-h); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: flex-end;
+      margin-right: -10px;
+    }
+    .menu-close { width: 44px; height: 44px; position: relative; }
+    .menu-close::before, .menu-close::after {
+      content: ""; position: absolute; left: 7px; top: 21px;
+      width: 30px; height: 1.5px; background: var(--ink);
+    }
+    .menu-close::before { transform: rotate(45deg); }
+    .menu-close::after { transform: rotate(-45deg); }
+    .menu-list { list-style: none; margin-top: 40px; }
+    .menu-list li { opacity: 0; transform: translateX(24px); transition: opacity .6s ease, transform .6s ease; }
+    .menu-open .menu-list li { opacity: 1; transform: none; }
+    .menu-open .menu-list li:nth-child(1) { transition-delay: .25s; }
+    .menu-open .menu-list li:nth-child(2) { transition-delay: .32s; }
+    .menu-open .menu-list li:nth-child(3) { transition-delay: .39s; }
+    .menu-open .menu-list li:nth-child(4) { transition-delay: .46s; }
+    .menu-open .menu-list li:nth-child(5) { transition-delay: .53s; }
+    .menu-list a {
+      display: inline-block; position: relative;
+      padding: 14px 0; font-size: 26px; font-weight: 300; letter-spacing: .08em;
+      transition: color .3s ease;
+    }
+    .menu-list a::after {
+      content: ""; position: absolute; left: 0; bottom: 10px;
+      width: 0; height: 1px; background: var(--accent); transition: width .4s ease;
+    }
+    .menu-list a:hover { color: var(--ink-soft); }
+    .menu-list a:hover::after { width: 100%; }
+    .menu-foot { margin-top: auto; font-family: "Gowun Batang", serif; font-size: 14px; letter-spacing: .3em; color: var(--ink-soft); }
+
+    .eyebrow {
+      font-family: "Jost", sans-serif;
+      font-size: 13px;
+      letter-spacing: .32em;
+      color: var(--accent);
+    }
+    .serif { font-family: "Gowun Batang", serif; }
+
+    /* ───────── 1. 첫 화면: 한라산 사진 위에 한 줄 ───────── */
+    .ab-hero {
+      position: relative;
+      height: var(--screen-h);
+      min-height: 420px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .ab-hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 62%;
+      animation: slowZoom 18s ease-out both;   /* 천천히 다가가는 느낌 */
+    }
+    @keyframes slowZoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+    /* 사진 위를 어둡게 덮어 밝은 글자가 잘 읽히고, 아래는 다음 섹션 색으로 이어지게 */
+    .ab-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(22, 25, 28, .62), rgba(22, 25, 28, .2) 48%, rgba(29, 33, 36, .85));
+    }
+    .ab-hero-copy {
+      position: absolute;
+      z-index: 1;
+      top: clamp(48px, 12vh, 140px);
+      left: 0;
+      right: 0;
+      text-align: center;
+      padding: 0 20px;
+    }
+    .ab-hero-title {
+      margin-top: clamp(12px, 2.4vh, 22px);
+      font-family: "Gowun Batang", serif;
+      font-weight: 400;
+      font-size: clamp(28px, min(3.2vw, 5.4vh), 52px);
+      letter-spacing: .12em;
+    }
+    .ab-hero-sub {
+      margin-top: clamp(10px, 2vh, 18px);
+      font-family: "Gowun Batang", serif;
+      font-size: clamp(14px, 2vh, 17px);
+      letter-spacing: .4em;
+      color: rgba(236, 233, 228, .78);
+    }
+
+    /* ───────── 2. 우리의 이야기 ─────────
+       메인과 다르게: 큰 한 줄로 시작 → 글을 세 단계(기다림 · 지혜 · 이어감)로 나란히
+       → 맨 아래 한 줄 다짐. 오른쪽에는 현무암 사진을 아주 흐리게 깔아 둠 */
+    .ab-story {
+      position: relative;
+      min-height: var(--screen-h);
+      display: flex;
+      align-items: center;
+      padding: clamp(24px, 5vh, 72px) max(8%, 150px);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .ab-story-bg {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 46%;
+      height: 100%;
+      object-fit: cover;
+      opacity: .16;
+      filter: grayscale(1);
+      -webkit-mask-image: linear-gradient(to left, #000 30%, transparent);
+      mask-image: linear-gradient(to left, #000 30%, transparent);
+      pointer-events: none;
+    }
+    .ab-story-inner {
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      word-break: keep-all;
+    }
+    .ab-lead {
+      margin-top: clamp(14px, 2.6vh, 24px);
+      font-family: "Gowun Batang", serif;
+      font-weight: 400;
+      font-size: clamp(30px, min(3.4vw, 6vh), 58px);
+      line-height: 1.3;
+      letter-spacing: .04em;
+    }
+    .ab-lead em { font-style: normal; color: var(--accent); }
+
+    /* 세 단계 이야기 */
+    .beats {
+      list-style: none;
+      margin-top: clamp(28px, 6vh, 64px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(24px, 3.4vw, 56px);
+    }
+    .beat {
+      padding-top: clamp(14px, 2.4vh, 22px);
+      border-top: 1px solid var(--line);
+    }
+    .beat-num {
+      font-size: 12px;
+      letter-spacing: .24em;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .beat-key {
+      margin-top: clamp(6px, 1.2vh, 10px);
+      font-family: "Gowun Batang", serif;
+      font-weight: 700;
+      font-size: clamp(17px, 2.5vh, 21px);
+      letter-spacing: .2em;
+    }
+    .beat p:not(.beat-num) {
+      margin-top: clamp(8px, 1.6vh, 14px);
+      font-family: "Gowun Batang", serif;
+      font-size: clamp(13.5px, 1.9vh, 15.5px);
+      line-height: 1.9;
+      color: var(--ink-soft);
+    }
+
+    /* 맨 아래 한 줄 다짐 + 서명 */
+    .ab-closing {
+      margin-top: clamp(28px, 6vh, 64px);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+    }
+    .ab-closing q {
+      font-family: "Gowun Batang", serif;
+      font-size: clamp(16px, min(1.5vw, 2.6vh), 22px);
+      line-height: 1.6;
+      letter-spacing: .03em;
+    }
+    .ab-sign {
+      flex-shrink: 0;
+      text-align: right;
+      font-family: "Gowun Batang", serif;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--ink-soft);
+    }
+    .ab-sign strong { display: block; font-weight: 400; letter-spacing: .3em; color: var(--ink); }
+
+    /* ───────── 3. 돌밭을 일군 사람들 (사진 배경) ─────────
+       사진 오른쪽의 사람·돌담은 그대로 보이고, 왼쪽은 배경색으로 서서히 덮어서 글을 올림 */
+    .ab-roots {
+      position: relative;
+      min-height: var(--screen-h);
+      display: flex;
+      align-items: center;
+      padding: clamp(24px, 5vh, 72px) max(8%, 150px);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .ab-roots-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 70% 60%;
+      transform: scale(1.06);
+      transition: transform 6s ease-out;
+    }
+    .ab-roots.is-in .ab-roots-img { transform: scale(1); }   /* 섹션에 들어오면 천천히 물러남 */
+    .ab-roots::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to right, var(--bg) 0%, rgba(29, 33, 36, .92) 24%, rgba(29, 33, 36, .55) 46%, rgba(29, 33, 36, 0) 68%),
+        linear-gradient(to bottom, var(--bg) 0%, rgba(29, 33, 36, 0) 18%, rgba(29, 33, 36, 0) 82%, rgba(29, 33, 36, .7) 100%);
+    }
+    .ab-roots-copy {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      word-break: keep-all;
+    }
+    .ab-roots-copy > * { max-width: 460px; }
+    .ab-roots-title {
+      margin-top: clamp(14px, 2.6vh, 24px);
+      font-family: "Gowun Batang", serif;
+      font-weight: 400;
+      font-size: clamp(28px, min(3vw, 5.2vh), 50px);
+      line-height: 1.4;
+      letter-spacing: .04em;
+    }
+    .ab-roots-text {
+      margin-top: clamp(16px, 3vh, 28px);
+      font-family: "Gowun Batang", serif;
+      font-size: clamp(14px, 2vh, 16.5px);
+      line-height: 1.95;
+      color: var(--ink-soft);
+    }
+
+    /* 글이 오른쪽인 섹션(동백): 그라데이션도 오른쪽에서, 글 묶음은 오른쪽으로 */
+    .ab-roots.is-right::after {
+      background:
+        linear-gradient(to left, var(--bg) 0%, rgba(29, 33, 36, .92) 24%, rgba(29, 33, 36, .55) 46%, rgba(29, 33, 36, 0) 68%),
+        linear-gradient(to bottom, var(--bg) 0%, rgba(29, 33, 36, 0) 18%, rgba(29, 33, 36, 0) 82%, rgba(29, 33, 36, .7) 100%);
+    }
+    .ab-roots.is-right .ab-roots-copy { display: flex; flex-direction: column; align-items: flex-end; }
+    .ab-roots.is-right .ab-roots-copy > * { width: 100%; }
+    /* 동백 사진은 좌우 반전 → 꽃이 왼쪽, 글이 오른쪽 */
+    /* translateX: 반전된 상태라 + 값이 화면에서는 왼쪽으로 이동 → 꽃이 글과 겹치지 않게 */
+    /* scale 1.2: 옆으로 민 만큼 생기는 빈틈(오른쪽 끝 세로 경계선)을 덮기 위해 사진을 조금 키움 */
+    .ab-roots-img.is-mirror { transform: scaleX(-1) translateX(9%) scale(1.26); object-position: 50% 60%; }
+    .ab-roots.is-in .ab-roots-img.is-mirror { transform: scaleX(-1) translateX(9%) scale(1.2); }
+    /* 백록담: 호수가 가운데라 왼쪽 글과 겹치지 않게 사진을 오른쪽으로 조금 밀고 그만큼 키움 */
+    .ab-roots-img.is-shift { transform: translateX(13%) scale(1.3); object-position: 50% 55%; }
+    .ab-roots.is-in .ab-roots-img.is-shift { transform: translateX(13%) scale(1.24); }
+
+
+    /* 페이드 업 */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 1.2s ease, transform 1.2s ease; }
+    .reveal.is-visible { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .ab-hero-img { animation: none; }
+    }
+
+    /* ───────── 태블릿 / 휴대폰 ───────── */
+    @media (max-width: 1100px) {
+      .site-header { padding: 0 32px; }
+      .logo { font-size: 24px; letter-spacing: .3em; margin-right: -.3em; }
+      .header-nav ul { gap: 40px; }
+      .header-nav a { font-size: 15px; }
+      .ab-story, .ab-roots { padding-left: 120px; padding-right: 120px; }
+    }
+    @media (max-width: 760px) {
+      :root { --header-h: 60px; --sticky-h: 100px; }
+      html { scroll-snap-type: y proximity; }
+      .snap { scroll-snap-stop: normal; }
+      .site-header {
+        height: auto; padding: 0 16px;
+        grid-template-columns: 1fr auto;
+        grid-template-rows: 60px 40px;
+      }
+      .header-nav { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+      .header-nav ul { gap: 36px; }
+      .header-nav a { font-size: 13px; }
+      .logo { font-size: 18px; letter-spacing: .25em; margin-right: -.25em; }
+      .menu-btn { grid-column: 2; grid-row: 1; }
+      .menu-btn span:nth-child(1), .menu-btn span:nth-child(3) { width: 24px; }
+      .menu-btn span:nth-child(2) { width: 17px; }
+      .menu-panel { padding: 0 28px 32px; }
+      .menu-panel-top { margin-right: -16px; }
+      .menu-list { margin-top: 16px; }
+      .menu-list a { font-size: 22px; }
+      .eyebrow { font-size: 11px; }
+
+      .ab-hero-img { object-position: 58% 62%; }
+      .ab-hero-sub { letter-spacing: .25em; }
+
+      .ab-story { padding: 48px 24px; }
+      .ab-story-bg { width: 100%; opacity: .08; }
+      .ab-lead { font-size: 28px; }
+      .beats { grid-template-columns: 1fr; gap: 20px; }
+      .beat p:not(.beat-num) { font-size: 13.5px; line-height: 1.8; }
+      .ab-closing { flex-direction: column; align-items: flex-start; }
+      .ab-sign { text-align: left; }
+
+      .ab-roots { padding: 48px 24px; align-items: flex-end; }
+      .ab-roots-img { object-position: 72% 50%; }
+      .ab-roots::after {
+        background: linear-gradient(to top, var(--bg) 0%, rgba(29, 33, 36, .88) 42%, rgba(29, 33, 36, .2) 75%, var(--bg) 100%);
+      }
+      .ab-roots-copy > * { max-width: none; }
+      /* 폰: 글이 오른쪽인 섹션도 똑같이 아래쪽 글 + 아래에서 위로 그라데이션 */
+      .ab-roots.is-right::after {
+        background: linear-gradient(to top, var(--bg) 0%, rgba(29, 33, 36, .88) 42%, rgba(29, 33, 36, .2) 75%, var(--bg) 100%);
+      }
+      .ab-roots.is-right .ab-roots-copy { align-items: flex-start; }
+      /* 폰: 세로로 긴 화면이라 옆으로 밀지 않고, 꽃이 가운데 오게만 */
+      .ab-roots-img.is-mirror, .ab-roots.is-in .ab-roots-img.is-mirror { transform: scaleX(-1); object-position: 65% 60%; }
+      /* 폰: 백록담 사진은 위쪽 60%만 채워서 호수가 글 위로 보이게 */
+      .ab-roots-img.is-shift, .ab-roots.is-in .ab-roots-img.is-shift {
+        transform: none; height: 66%; object-position: 50% 60%;
+        -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);   /* 사진 아래 끝이 배경으로 스며들게 */
+        mask-image: linear-gradient(to bottom, #000 72%, transparent);
+      }
+
+    }
+
+    /* ═════════ 모바일 전용 재구성 (폭 760px 이하) ═════════
+       웹과 똑같이 하지 않고 폰에서 보기 편하게:
+       · 헤더는 한 줄(로고 + 햄버거). ABOUT/PRODUCT/FAQ는 햄버거 메뉴 안으로
+       · 오른쪽 둥근 버튼은 글을 가려서 숨김
+       · 섹션 스냅은 끄고 자연스럽게 스크롤 (섹션 높이도 내용만큼) */
+    .menu-m { display: none; }
+    @media (max-width: 760px) {
+      :root { --header-h: 60px; --sticky-h: 60px; }
+      html { scroll-snap-type: none; }
+      .site-header { grid-template-rows: 60px; }
+      .header-nav { display: none; }
+      .menu-m { display: list-item; }
+      .menu-open .menu-list li:nth-child(6) { transition-delay: .6s; }
+      .eyebrow { font-size: 11px; letter-spacing: .26em; }
+
+      /* 소개: 섹션 높이는 내용만큼 (첫 화면·사진 섹션은 꽉 차게) */
+      .ab-story { min-height: 0; padding: 64px 24px; }
+      .ab-hero-title { font-size: 28px; letter-spacing: .08em; }
+      .beat { padding-top: 16px; }
+      .ab-roots { padding: 48px 24px 56px; }
+      .ab-roots-title { font-size: 28px; }
+    }
+
+    /* ───────── 푸터 ─────────
+       짙은 회청색(About 페이지와 같은 색)으로 페이지를 닫음.
+       위: 로고 + 한 줄 / 가운데: 메뉴 · 제품 · SNS / 아래: 동아리 표기 · 저작권 */
+    .site-footer {
+      scroll-snap-align: end;            /* 스냅 스크롤에서도 푸터까지 내려갈 수 있게 */
+      background: #1d2124;
+      color: #ece9e4;
+      border-top: 1px solid rgba(255, 255, 255, .08);
+      padding: clamp(56px, 9vh, 96px) max(8%, 24px) clamp(28px, 4vh, 40px);
+    }
+    .footer-inner { max-width: 1240px; margin: 0 auto; }
+    .footer-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr);
+      gap: clamp(40px, 6vw, 96px);
+      padding-bottom: clamp(40px, 7vh, 72px);
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+    }
+    .footer-logo {
+      font-family: "Gowun Batang", serif;
+      font-size: clamp(22px, 2vw, 28px);
+      letter-spacing: .4em;
+      white-space: nowrap;
+    }
+    .footer-tagline {
+      margin-top: 18px;
+      font-family: "Gowun Batang", serif;
+      font-size: 15px;
+      letter-spacing: .1em;
+      color: #b3afa9;
+    }
+    .footer-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .footer-col h3 {
+      font-family: "Jost", sans-serif;
+      font-weight: 400;
+      font-size: 11.5px;
+      letter-spacing: .3em;
+      color: #cdb69c;
+    }
+    .footer-col ul { list-style: none; margin-top: 18px; display: grid; gap: 12px; }
+    .footer-col a {
+      position: relative;
+      font-size: 14.5px;
+      letter-spacing: .06em;
+      color: #d9d5cf;
+      transition: color .3s ease;
+    }
+    .footer-col a:hover { color: #fff; }
+    .footer-col a::after {
+      content: ""; position: absolute; left: 0; bottom: -3px;
+      width: 0; height: 1px; background: #cdb69c; transition: width .4s ease;
+    }
+    .footer-col a:hover::after { width: 100%; }
+    .footer-col .ko { font-family: "Gowun Batang", serif; letter-spacing: .03em; }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-top: 24px;
+      font-size: 12px;
+      letter-spacing: .12em;
+      color: #7f7b76;
+    }
+    .footer-bottom .club { font-family: "Gowun Batang", serif; letter-spacing: .06em; }
+    .to-top {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11.5px; letter-spacing: .26em; color: #b3afa9;
+      transition: color .3s ease;
+    }
+    .to-top:hover { color: #fff; }
+    .to-top svg { width: 14px; height: 14px; }
+
+    @media (max-width: 760px) {
+      .site-footer { padding: 56px 24px 28px; }
+      .footer-top { grid-template-columns: 1fr; gap: 40px; }
+      .footer-logo { font-size: 20px; letter-spacing: .3em; }
+      .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 36px; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; gap: 10px; }
+    }
+
+    /* ───────── 폰 줄바꿈 정리 (모든 페이지 공통) ─────────
+       · 한글은 단어(어절) 중간에서 끊기지 않게 (keep-all)
+       · 제목은 줄 길이를 고르게 (balance)
+       · 문단은 마지막 줄에 한 단어만 남지 않게 (pretty) */
+    @media (max-width: 760px) {
+      body { word-break: keep-all; overflow-wrap: break-word; }
+      h1, h2, h3, .hero-title, .philosophy-quote, .ab-roots-title, .ab-lead, .month-title,
+      .detail-desc, .light-line, .faq-qtext, .tl-card h3, .footer-tagline { text-wrap: balance; }
+      p, li, dd { text-wrap: pretty; }
+    }
+
+    /* 구절 단위 줄바꿈: <span class="ph"> 안에서는 끊기지 않음 */
+    .ph { white-space: nowrap; }
+
+    /* 의미 단위(쉼표·마침표까지)마다 새 줄 → 문장 중간에서 애매하게 끊기지 않음 */
+    .cl { display: block; }
+    .ab-closing q { quotes: none; }   /* 따옴표는 글 안에 직접 넣음 (줄 앞에 따옴표만 남지 않게) */
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <a href="index.html" class="logo" aria-label="쉰다리 연구소 홈">쉰다리 연구소</a>
+    <nav class="header-nav" aria-label="빠른 메뉴">
+      <ul>
+        <li><a href="about.html" aria-current="page">ABOUT</a></li>
+        <li><a href="us.html">US</a></li>
+        <li><a href="products.html">PRODUCT</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+      </ul>
+    </nav>
+    <button type="button" class="menu-btn" id="menuOpen" aria-label="메뉴 열기" aria-controls="menuPanel" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <div class="menu-overlay" id="menuOverlay"></div>
+  <nav class="menu-panel" id="menuPanel" aria-label="주 메뉴">
+    <div class="menu-panel-top">
+      <button type="button" class="menu-close" id="menuClose" aria-label="메뉴 닫기"></button>
+    </div>
+    <ul class="menu-list">
+      <li><a href="about.html">ABOUT</a></li>
+      <li><a href="us.html">US</a></li>
+      <li><a href="products.html">PRODUCT</a></li>
+      <li><a href="faq.html">FAQ</a></li>
+    </ul>
+    <p class="menu-foot">쉰다리 연구소</p>
+  </nav>
+
+  <main>
+    <!-- 1. 첫 화면 -->
+    <section class="ab-hero snap" aria-labelledby="abTitle">
+      <img class="ab-hero-img" src="img/hallasan.jpg" alt="눈 덮인 한라산 능선">
+      <div class="ab-hero-copy">
+        <p class="eyebrow reveal">ABOUT</p>
+        <h1 class="ab-hero-title reveal" id="abTitle">제주의 기다림을 담다.</h1>
+        <p class="ab-hero-sub reveal">쉰다리연구소</p>
+      </div>
+    </section>
+
+    <!-- 2. 우리의 이야기 -->
+    <section class="ab-story snap" aria-labelledby="storyTitle">
+      <img class="ab-story-bg" src="img/basalt.jpg" alt="" aria-hidden="true">
+      <div class="ab-story-inner">
+        <p class="eyebrow reveal">OUR STORY</p>
+        <h2 class="ab-lead reveal" id="storyTitle">쌀 한 톨이 <em>귀했던</em> 제주.</h2>
+
+        <ol class="beats">
+          <li class="beat reveal">
+            <p class="beat-num">01</p>
+            <h3 class="beat-key">기다림</h3>
+            <p><span class="cl"><span class="ph">척박한 땅과 거센 바람 속에서</span> <span class="ph">살아온 제주 사람들은</span></span> <span class="cl"><span class="ph">여름날 쉬어버린 밥 한 그릇도</span> <span class="ph">쉽게 버리지 않았습니다.</span></span> <span class="cl"><span class="ph">아까운 밥에 누룩을 더하고</span></span> <span class="cl"><span class="ph">자연의 시간에 맡겨 기다렸습니다.</span></span> <span class="cl"><span class="ph">그렇게 기다림은 새로운 맛이 되었고,</span></span> <span class="cl"><span class="ph">제주 고유의 전통 발효음식</span> <span class="ph">쉰다리가 탄생했습니다.</span></span></p>
+          </li>
+          <li class="beat reveal">
+            <p class="beat-num">02</p>
+            <h3 class="beat-key">지혜</h3>
+            <p><span class="cl"><span class="ph">그 안에는 귀한 것을 아끼는 마음과</span></span> <span class="cl"><span class="ph">자연의 순리를 따르는 지혜,</span></span> <span class="cl"><span class="ph">부족함 속에서도</span> <span class="ph">새로운 가치를 만들어낸</span></span> <span class="cl"><span class="ph">제주 사람들의 삶이 담겨 있습니다.</span></span></p>
+          </li>
+          <li class="beat reveal">
+            <p class="beat-num">03</p>
+            <h3 class="beat-key">이어감</h3>
+            <p><span class="cl"><span class="ph">우리는 그 오래된 지혜를 이어갑니다.</span></span> <span class="cl"><span class="ph">전통의 가치를 오늘의 감각으로</span> <span class="ph">새롭게 빚어,</span></span> <span class="cl"><span class="ph">기다림의 미학을</span> <span class="ph">다음 세대에 전하고자 합니다.</span></span></p>
+          </li>
+        </ol>
+
+        <div class="ab-closing reveal">
+          <q><span class="cl"><span class="ph">“오래된 제주의 지혜를 오늘에 잇고,</span></span> <span class="cl"><span class="ph">새로운 내일로 이어갑니다.”</span></span></q>
+          <p class="ab-sign">제주의 기다림을 담다.<strong>쉰다리연구소</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 사진 배경 섹션 -->
+    <section class="ab-roots snap" aria-labelledby="rootsTitle">
+      <img class="ab-roots-img" src="img/jeju-field.jpg" alt="안개 낀 제주 돌담 밭에서 호미질하는 사람" loading="lazy">
+      <div class="ab-roots-copy">
+        <p class="eyebrow reveal">OUR ROOTS</p>
+        <h2 class="ab-roots-title reveal" id="rootsTitle">돌담 사이,<br>묵묵히 일군 땅.</h2>
+        <p class="ab-roots-text reveal"><span class="cl"><span class="ph">거친 돌밭을 일구며</span></span> <span class="cl"><span class="ph">하루를 살아낸 제주 사람들.</span></span> <span class="cl"><span class="ph">쉰다리는 그 고된 하루 곁에 있던,</span></span> <span class="cl"><span class="ph">땀과 기다림의 음료였습니다.</span></span></p>
+      </div>
+    </section>
+
+    <!-- 4. 동백 (글은 오른쪽, 사진은 좌우 반전해서 꽃이 왼쪽에 오게) -->
+    <section class="ab-roots is-right snap" aria-labelledby="camelliaTitle">
+      <img class="ab-roots-img is-mirror" src="img/camellia.jpg" alt="돌 테이블 위에 놓인 붉은 동백꽃" loading="lazy">
+      <div class="ab-roots-copy">
+        <p class="eyebrow reveal">CAMELLIA</p>
+        <h2 class="ab-roots-title reveal" id="camelliaTitle">찬 바람 속에서도,<br>피어나는 생명력.</h2>
+        <p class="ab-roots-text reveal"><span class="cl"><span class="ph">매서운 겨울에도 꽃을 피우는 동백처럼,</span></span> <span class="cl"><span class="ph">제주 사람들은</span> <span class="ph">척박한 환경 속에서도</span></span> <span class="cl"><span class="ph">삶을 이어갔습니다.</span></span> <span class="cl"><span class="ph">쉰다리에는 그 강인함과</span></span> <span class="cl"><span class="ph">자연의 시간을 기다리는 마음이</span> <span class="ph">담겨 있습니다.</span></span></p>
+      </div>
+    </section>
+
+    <!-- 5. 한라산 -->
+    <section class="ab-roots snap" aria-labelledby="hallaTitle">
+      <img class="ab-roots-img is-shift" src="img/baengnokdam.jpg" alt="눈 덮인 한라산 백록담" loading="lazy">
+      <div class="ab-roots-copy">
+        <p class="eyebrow reveal">HALLASAN</p>
+        <h2 class="ab-roots-title reveal" id="hallaTitle">제주의 시간을 품고,<br>새로운 내일로.</h2>
+        <p class="ab-roots-text reveal"><span class="cl"><span class="ph">오랜 시간 제주를 묵묵히 지켜온 한라산.</span></span> <span class="cl"><span class="ph">계절이 바뀌어도</span> <span class="ph">변함없이 자리를 지키는 산처럼,</span></span> <span class="cl"><span class="ph">우리도 제주의 오래된 지혜를</span> <span class="ph">소중히 이어가며</span></span> <span class="cl"><span class="ph">새로운 가치를 만들어갑니다.</span></span></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <p class="footer-logo">쉰다리 연구소</p>
+          <p class="footer-tagline">제주의 기다림을 담다.</p>
+        </div>
+        <nav class="footer-cols" aria-label="푸터 메뉴">
+          <div class="footer-col">
+            <h3>MENU</h3>
+            <ul>
+              <li><a href="about.html">About</a></li>
+              <li><a href="us.html">Us</a></li>
+              <li><a href="products.html">Product</a></li>
+              <li><a href="faq.html">FAQ</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3>PRODUCT</h3>
+            <ul>
+              <li><a class="ko" href="products.html#baekmi">백미 쉰다리</a></li>
+              <li><a class="ko" href="products.html#hongguk">홍국쌀 쉰다리</a></li>
+              <li><a class="ko" href="products.html#heukmi">흑미 쉰다리</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3>FOLLOW</h3>
+            <ul>
+              <li><a href="https://www.instagram.com/swindalso/" target="_blank" rel="noopener">Instagram</a></li>
+              <li><span style="font-size:13px;color:#7f7b76;letter-spacing:.04em">@swindalso</span></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="club">2026 제주대학교 창업동아리 쉰다리 연구소</p>
+        <p>© 2026 SHINDARI LAB</p>
+        <a href="#top" class="to-top" id="footerTop">TOP
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 10l5-5 5 5"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+
+  <script>
+    // 페이드 업: 섹션이 보이면 안의 글·사진이 차례로 떠오르고, 벗어나면 다시 숨김
+    const sections = document.querySelectorAll('main > section');
+    sections.forEach(sec => {
+      sec.querySelectorAll('.reveal').forEach((el, i) => {
+        el.style.transitionDelay = (0.1 + i * 0.12).toFixed(2) + 's';
+      });
+    });
+    function updateReveal() {
+      const vh = window.innerHeight;
+      sections.forEach(sec => {
+        const r = sec.getBoundingClientRect();
+        const shown = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+        const els = sec.querySelectorAll('.reveal');
+        if (shown >= Math.min(r.height, vh) * 0.3) { els.forEach(el => el.classList.add('is-visible')); sec.classList.add('is-in'); }
+        else if (shown <= 0) { els.forEach(el => el.classList.remove('is-visible')); sec.classList.remove('is-in'); }
+      });
+    }
+    let revealTick = false;
+    window.addEventListener('scroll', () => {
+      if (revealTick) return;
+      revealTick = true;
+      requestAnimationFrame(() => { revealTick = false; updateReveal(); });
+    }, { passive: true });
+    window.addEventListener('resize', updateReveal);
+    updateReveal();
+
+    // 햄버거 메뉴
+    const menuBtn = document.getElementById('menuOpen');
+    const menuPanel = document.getElementById('menuPanel');
+    function setMenu(open) {
+      document.body.classList.toggle('menu-open', open);
+      menuBtn.setAttribute('aria-expanded', open);
+      if (open) document.getElementById('menuClose').focus();
+      else menuBtn.focus();
+    }
+    menuBtn.addEventListener('click', () => setMenu(true));
+    document.getElementById('menuClose').addEventListener('click', () => setMenu(false));
+    document.getElementById('menuOverlay').addEventListener('click', () => setMenu(false));
+    menuPanel.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && document.body.classList.contains('menu-open')) setMenu(false);
+    });
+
+    document.getElementById('footerTop').addEventListener('click', e => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  </script>
+</body>
+</html>
