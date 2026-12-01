@@ -378,6 +378,10 @@
     }
     .ab-roots.is-right .ab-roots-copy { display: flex; flex-direction: column; align-items: flex-end; }
     .ab-roots.is-right .ab-roots-copy > * { width: 100%; }
+    /* 웹: 동백 섹션 글을 살짝 오른쪽으로 (폰은 그대로) */
+    @media (min-width: 761px) {
+      .ab-roots.is-right .ab-roots-copy { transform: translateX(clamp(28px, 4vw, 80px)); }
+    }
     /* 동백 사진은 좌우 반전 → 꽃이 왼쪽, 글이 오른쪽 */
     /* 웹: 사진을 화면 왼쪽 약 60% 폭으로만 채워서 꽃 크기를 줄이고,
        사진 오른쪽 끝은 배경색으로 스며들게 (반전된 상태라 mask 방향은 반대로 씀) */
